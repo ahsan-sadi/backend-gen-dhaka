@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 
-import { APP_NAME, PORT, isDbConfigured, DB_NOT_CONFIGURED_MSG } from "./src/config.js";
+import { APP_NAME, PORT, CORS_ORIGINS, IS_PROD, JWT_SECRET_IS_GENERATED, isDbConfigured, DB_NOT_CONFIGURED_MSG } from "./src/config.js";
 import { connectOnBoot, withDb, dbStatus, closeDb } from "./src/db.js";
 
 import authRoutes from "./src/routes/auth.js";
@@ -11,10 +11,32 @@ import sessionRoutes from "./src/routes/sessions.js";
 import classRoutes from "./src/routes/classes.js";
 import studentRoutes from "./src/routes/students.js";
 import statsRoutes from "./src/routes/stats.js";
+import noticeRoutes from "./src/routes/notices.js";
+import attendanceRoutes from "./src/routes/attendance.js";
+import feeRoutes from "./src/routes/fees.js";
 
 const app = express();
 
-app.use(cors());
+// Behind Render / Nginx: trust the first proxy so req.ip and the protocol
+// reported to the client are the real ones.
+app.set("trust proxy", 1);
+
+/* CORS — CORS_ORIGIN is a comma-separated allow-list (the Vercel frontend,
+   for example). Unset ⇒ any origin may call the API (fine for local dev,
+   set it before going live). */
+const corsOptions = CORS_ORIGINS.length
+  ? {
+      origin(origin, callback) {
+        // No Origin header (curl, server-to-server, same-origin) → allow.
+        callback(null, !origin || CORS_ORIGINS.includes(origin));
+      },
+      methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization"],
+      maxAge: 86400,
+    }
+  : undefined;
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 /* ------------------------------------------------------------------ */
@@ -55,6 +77,9 @@ app.use("/api/sessions", sessionRoutes);
 app.use("/api/classes", classRoutes);
 app.use("/api/students", studentRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/notices", noticeRoutes);
+app.use("/api/attendance", attendanceRoutes);
+app.use("/api/fees", feeRoutes);
 
 /* ------------------------------------------------------------------ */
 /* Errors                                                              */
@@ -84,6 +109,20 @@ await connectOnBoot();
 
 const server = app.listen(PORT, () => {
   console.log(`${APP_NAME} API listening on http://localhost:${PORT}`);
+  console.log(
+    `CORS: ${
+      CORS_ORIGINS.length
+        ? `only ${CORS_ORIGINS.join(", ")}`
+        : "any origin (set CORS_ORIGIN to restrict)"
+    }`,
+  );
+  if (IS_PROD && JWT_SECRET_IS_GENERATED) {
+    console.warn(
+      "⚠ JWT_SECRET is not set — a random one was generated, so every token " +
+        "is invalidated on the next deploy/restart. Set JWT_SECRET in the " +
+        "service env vars.",
+    );
+  }
   if (!isDbConfigured) {
     console.log(
       "Set MONGO_URI in backend-gen-dhaka/.env, then restart — API routes will answer 503 until then.",

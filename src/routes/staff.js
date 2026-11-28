@@ -14,8 +14,8 @@ const router = Router();
 const QUOTAS = {
   principal: { limit: 1, label: "principal" },
   admin: { limit: 8, label: "admin staff" },
-  teacher: { limit: 65, label: "teachers" },
-  support: { limit: 50, label: "supporting staff" },
+  teacher: { limit: 9999, label: "teachers" },
+  support: { limit: 9999, label: "supporting staff" },
 };
 
 const ID_PREFIX = {

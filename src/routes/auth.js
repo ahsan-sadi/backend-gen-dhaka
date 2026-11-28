@@ -62,7 +62,10 @@ router.post("/login", withDb, async (req, res) => {
         .json({ error: "Your account is inactive. Please contact the Admin." });
     }
     return res.json({
-      token: signToken(student),
+      // Student docs carry no `role` field (sanitizeStudent adds it) — pass it
+      // explicitly so the JWT's role claim is set for /api/students/me and
+      // self-service PATCHes.
+      token: signToken({ ...student, role: "student" }),
       user: loginUserPayload(student, "student"),
     });
   }

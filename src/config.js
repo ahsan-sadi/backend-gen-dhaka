@@ -12,9 +12,32 @@ export const MONGO_URI = rawUri;
 
 export const PORT = Number.parseInt(process.env.PORT || "8000", 10) || 8000;
 
+export const IS_PROD = (process.env.NODE_ENV || "").trim().toLowerCase() === "production";
+
+/**
+ * Comma-separated browser origins allowed to call the API, e.g.
+ *   CORS_ORIGIN=https://my-app.vercel.app,https://www.example.com
+ * Empty ⇒ every origin is allowed (convenient in dev, lock it down in prod).
+ * A trailing slash and whitespace are tolerated; duplicates are dropped.
+ */
+export const CORS_ORIGINS = Array.from(
+  new Set(
+    (process.env.CORS_ORIGIN || "")
+      .split(",")
+      .map((s) => s.trim().replace(/\/+$/, ""))
+      .filter(Boolean),
+  ),
+);
+
+/** True when .env supplied no JWT_SECRET and one was minted for this process. */
+export const JWT_SECRET_IS_GENERATED = !Boolean(
+  (process.env.JWT_SECRET || "").trim(),
+);
+
 /** Generated at boot when .env has no JWT_SECRET (tokens then die on restart). */
-export const JWT_SECRET =
-  (process.env.JWT_SECRET || "").trim() || randomBytes(24).toString("hex");
+export const JWT_SECRET = JWT_SECRET_IS_GENERATED
+  ? randomBytes(24).toString("hex")
+  : (process.env.JWT_SECRET || "").trim();
 
 export const DB_NOT_CONFIGURED_MSG =
   "Database not configured. Set MONGO_URI in backend-gen-dhaka/.env and restart.";
