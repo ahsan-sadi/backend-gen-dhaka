@@ -10,19 +10,54 @@ JWT authentication).
 npm install
 # put your connection string in .env (see below)
 npm run seed     # first run: creates the school structure
-npm start        # nodemon → http://localhost:8000
+npm run dev      # nodemon → http://localhost:8000
+npm start        # production: plain `node index.js`
 ```
 
 ### `.env`
 
+Copy [`.env.example`](.env.example) to `.env`:
+
 ```
 PORT=8000
 MONGO_URI=mongodb://…            # required — DB name is fixed: bafwwa_gen_dhaka
-JWT_SECRET=<random hex>          # optional; generated at boot if omitted
+JWT_SECRET=<random hex>          # required in production; generated at boot if omitted
+CORS_ORIGIN=https://your-frontend.vercel.app   # comma-separated allow-list; empty = any origin
+NODE_ENV=production              # set by the host; enables the missing-secret warning
 ```
 
 If `MONGO_URI` is missing or still `REPLACE_…`, the server starts anyway and
 every data route answers `503 { error: "…" }` with setup instructions.
+
+## Deploying
+
+Production is a plain Node process — nothing platform-specific in the code.
+
+```bash
+npm ci          # reproducible install from package-lock.json
+npm run seed    # one-off, against the production database
+npm start       # node index.js (PORT comes from the environment)
+```
+
+`GET /api` is the liveness probe (always 200). `GET /api/health` is the
+readiness probe: `200` when MongoDB answers, `503` when it does not — point a
+PaaS health check at `/api`, not `/api/health`, so a flapping database never
+restarts the service.
+
+### Render
+
+[`render.yaml`](render.yaml) is a ready-made blueprint:
+
+1. Push this folder to GitHub (it is its own repo).
+2. Render → **New → Blueprint** → select the repo.
+3. Fill in `MONGO_URI` when prompted (`JWT_SECRET` is generated for you,
+   `CORS_ORIGIN` you can add later).
+4. After the first deploy, run the seeder once: Render shell → `npm run seed`.
+
+Service env vars: `NODE_ENV=production`, `MONGO_URI` (required),
+`JWT_SECRET` (required — otherwise tokens die on every deploy/restart),
+`CORS_ORIGIN` (comma-separated list of frontend origins, e.g.
+`https://your-app.vercel.app`), `PORT` (set by Render).
 
 ## Seed — `npm run seed`
 
@@ -92,3 +127,4 @@ Passwords are hashed with `node:crypto` scrypt (`salt:hash`); tokens are
 7-day JWTs signed with `JWT_SECRET`. `passwordHash` is never returned by any
 endpoint.
 # gen-dhaka-backend
+# backend-gen-dhaka
