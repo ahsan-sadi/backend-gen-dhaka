@@ -23,6 +23,35 @@ router.get("/", withDb, requireAuth, async (req, res) => {
   res.json(docs.map(shape));
 });
 
+/* GET /api/sessions/public — NO auth: the sessions + classes shown on the
+   public website (home page section, footer). Admin keeps them current
+   through Dashboard → Sessions & Classes. */
+router.get("/public", withDb, async (req, res) => {
+  const [sessionDocs, classDocs] = await Promise.all([
+    req.db.collection("sessions").find({}).sort({ sortOrder: 1 }).toArray(),
+    req.db.collection("classes").find({}).sort({ sortOrder: 1 }).toArray(),
+  ]);
+
+  res.json(
+    sessionDocs.map((session) => ({
+      id: String(session._id),
+      name: session.name || "",
+      medium: session.medium || "",
+      period: session.period || "",
+      startMonth: session.startMonth || "",
+      endMonth: session.endMonth || "",
+      sortOrder: Number.isFinite(Number(session.sortOrder))
+        ? Number(session.sortOrder)
+        : 0,
+      isActive: session.isActive !== false,
+      classes: classDocs
+        .filter((klass) => String(klass.sessionId) === String(session._id))
+        .map((klass) => klass.name)
+        .filter(Boolean),
+    })),
+  );
+});
+
 /* GET /api/sessions/:id — any authenticated user */
 router.get("/:id", withDb, requireAuth, async (req, res) => {
   const id = toObjectId(req.params.id);

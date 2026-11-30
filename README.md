@@ -97,6 +97,7 @@ the Admin dashboard only.
 | DELETE | `/api/staff/:id` | admin | self-deletion blocked |
 | GET | `/api/staff/stats` | Bearer | counts per role |
 | GET | `/api/sessions[/:id]` | Bearer | ordered list |
+| GET | `/api/sessions/public` | — | sessions + class names for the public site |
 | POST/PATCH/DELETE | `/api/sessions/:id` | admin | delete blocked while classes/students exist |
 | GET | `/api/classes?sessionId=` | Bearer | ordered list, class-teacher linked |
 | POST/PATCH/DELETE | `/api/classes/:id` | admin | delete blocked while students enrolled |
@@ -106,6 +107,9 @@ the Admin dashboard only.
 | PATCH | `/api/students/:id` | Bearer | students may edit own contact fields only |
 | DELETE | `/api/students/:id` | admin | |
 | GET | `/api/stats/overview` | Bearer | staff counts, students by session/class |
+| GET | `/api/content/public` | — | home-page content merged over `src/defaults.js` |
+| GET/PUT | `/api/content` | admin | read / replace the whole document (validated) |
+| POST | `/api/content/reset` | admin | drop the overrides, back to the defaults |
 
 Errors are always `{ error: "human readable message" }` with a matching HTTP
 status (401 no/invalid token · 403 wrong role · 404 missing · 409 conflict/quota
@@ -119,8 +123,10 @@ seed.js             school structure seeder
 src/config.js       env + app constants
 src/db.js           lazy Mongo connection, withDb middleware, graceful 503s
 src/auth.js         scrypt password hashing, JWT, role guards, sanitizers
+src/defaults.js     shipped home-page content (merged under admin overrides)
 src/util.js         shared helpers
 src/routes/         auth · staff · sessions · classes · students · stats
+                    notices · attendance · fees · content
 ```
 
 Passwords are hashed with `node:crypto` scrypt (`salt:hash`); tokens are

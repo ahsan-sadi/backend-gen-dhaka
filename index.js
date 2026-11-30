@@ -14,6 +14,7 @@ import statsRoutes from "./src/routes/stats.js";
 import noticeRoutes from "./src/routes/notices.js";
 import attendanceRoutes from "./src/routes/attendance.js";
 import feeRoutes from "./src/routes/fees.js";
+import contentRoutes from "./src/routes/content.js";
 
 const app = express();
 
@@ -80,6 +81,7 @@ app.use("/api/stats", statsRoutes);
 app.use("/api/notices", noticeRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/fees", feeRoutes);
+app.use("/api/content", contentRoutes);
 
 /* ------------------------------------------------------------------ */
 /* Errors                                                              */
