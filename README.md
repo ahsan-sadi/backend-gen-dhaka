@@ -23,8 +23,14 @@ PORT=8000
 MONGO_URI=mongodb://…            # required — DB name is fixed: bafwwa_gen_dhaka
 JWT_SECRET=<random hex>          # required in production; generated at boot if omitted
 CORS_ORIGIN=https://your-frontend.vercel.app   # comma-separated allow-list; empty = any origin
+IMAGEBB_API_KEY=<imgbb api key>               # optional — enables POST /api/upload
 NODE_ENV=production              # set by the host; enables the missing-secret warning
 ```
+
+`IMAGEBB_API_KEY` powers the image uploads (staff/student photos, profile
+pictures, website content). Without it `/api/upload` answers `503` and every
+other route is unaffected. Get a free key at <https://api.imgbb.com/>. Images
+are capped at 5 MB (8 MB server-side).
 
 If `MONGO_URI` is missing or still `REPLACE_…`, the server starts anyway and
 every data route answers `503 { error: "…" }` with setup instructions.
@@ -57,7 +63,8 @@ restarts the service.
 Service env vars: `NODE_ENV=production`, `MONGO_URI` (required),
 `JWT_SECRET` (required — otherwise tokens die on every deploy/restart),
 `CORS_ORIGIN` (comma-separated list of frontend origins, e.g.
-`https://your-app.vercel.app`), `PORT` (set by Render).
+`https://your-app.vercel.app`), `IMAGEBB_API_KEY` (optional — enables the
+image uploads), `PORT` (set by Render).
 
 ## Seed — `npm run seed`
 
@@ -110,6 +117,7 @@ the Admin dashboard only.
 | GET | `/api/content/public` | — | home-page content merged over `src/defaults.js` |
 | GET/PUT | `/api/content` | admin | read / replace the whole document (validated) |
 | POST | `/api/content/reset` | admin | drop the overrides, back to the defaults |
+| POST | `/api/upload` | Bearer | `{ image, name?, expires? }` → ImgBB hosting, returns `{ url, thumb, deleteUrl, width, height, size }` |
 
 Errors are always `{ error: "human readable message" }` with a matching HTTP
 status (401 no/invalid token · 403 wrong role · 404 missing · 409 conflict/quota
@@ -126,7 +134,7 @@ src/auth.js         scrypt password hashing, JWT, role guards, sanitizers
 src/defaults.js     shipped home-page content (merged under admin overrides)
 src/util.js         shared helpers
 src/routes/         auth · staff · sessions · classes · students · stats
-                    notices · attendance · fees · content
+                    notices · attendance · fees · content · upload
 ```
 
 Passwords are hashed with `node:crypto` scrypt (`salt:hash`); tokens are

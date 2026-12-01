@@ -29,6 +29,17 @@ export const CORS_ORIGINS = Array.from(
   ),
 );
 
+/**
+ * ImgBB key used by POST /api/upload (the school's image host).
+ * Any of the three spellings is accepted; unset ⇒ uploads answer 503.
+ */
+export const IMAGEBB_API_KEY = (
+  process.env.IMAGEBB_API_KEY ||
+  process.env.IMAGE_BB_API_KEY ||
+  process.env.IMG_BBB_API_KEY ||
+  ""
+).trim();
+
 /** True when .env supplied no JWT_SECRET and one was minted for this process. */
 export const JWT_SECRET_IS_GENERATED = !Boolean(
   (process.env.JWT_SECRET || "").trim(),

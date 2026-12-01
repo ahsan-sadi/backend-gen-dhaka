@@ -12,6 +12,7 @@ import classRoutes from "./src/routes/classes.js";
 import studentRoutes from "./src/routes/students.js";
 import statsRoutes from "./src/routes/stats.js";
 import noticeRoutes from "./src/routes/notices.js";
+import uploadRoutes from "./src/routes/upload.js";
 import attendanceRoutes from "./src/routes/attendance.js";
 import feeRoutes from "./src/routes/fees.js";
 import contentRoutes from "./src/routes/content.js";
@@ -38,7 +39,8 @@ const corsOptions = CORS_ORIGINS.length
   : undefined;
 
 app.use(cors(corsOptions));
-app.use(express.json());
+// 16 MB so base64-encoded photos fit the JSON body (see src/routes/upload.js).
+app.use(express.json({ limit: "16mb" }));
 
 /* ------------------------------------------------------------------ */
 /* Base routes                                                         */
@@ -82,6 +84,7 @@ app.use("/api/notices", noticeRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/fees", feeRoutes);
 app.use("/api/content", contentRoutes);
+app.use("/api/upload", uploadRoutes);
 
 /* ------------------------------------------------------------------ */
 /* Errors                                                              */
@@ -97,9 +100,15 @@ app.use((req, res) => {
 
 // Express 5 forwards rejected promises from async routes here.
 app.use((err, req, res, _next) => {
+  // Body-parser failures (e.g. an oversized base64 photo) say something useful.
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({
+      error: "That payload is too large (16 MB max). Try a smaller image.",
+    });
+  }
   console.error("Request error:", err?.message || err);
   res
-    .status(err?.status || 500)
+    .status(err?.status || err.statusCode || 500)
     .json({ error: "Something went wrong while handling that request." });
 });
 
