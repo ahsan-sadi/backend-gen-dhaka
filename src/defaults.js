@@ -94,42 +94,66 @@ export const HOME_CONTENT_DEFAULTS = {
   },
 
   gallery: {
-    eyebrow: "School Life",
-    title: "Moments from",
-    highlight: "our campus",
+    eyebrow: "What's On",
+    title: "Upcoming",
+    highlight: "school events",
     description:
-      "A glimpse of everyday life across both sessions — learning, play " +
-      "and everything in between.",
+      "Every event on the school calendar — annual days, sports, fairs and " +
+      "parent meetings, published by the Admin dashboard.",
     items: [
       {
         src: "/gallery/campus.svg",
         alt: "School campus building with flag",
-        caption: "Our Campus",
-      },
-      {
-        src: "/gallery/classroom.svg",
-        alt: "Classroom with blackboard and desks",
-        caption: "Classroom Sessions",
-      },
-      {
-        src: "/gallery/playground.svg",
-        alt: "Playground with a slide and ball",
-        caption: "Playground Fun",
-      },
-      {
-        src: "/gallery/art.svg",
-        alt: "Art palette and paintbrush",
-        caption: "Art & Craft",
+        title: "Annual Prize Giving",
+        date: "2026-12-18",
+        caption:
+          "Medals and certificates for the year's top learners across both " +
+          "sessions, presented by the Principal.",
       },
       {
         src: "/gallery/sports.svg",
         alt: "Football on a running track",
-        caption: "Sports Day",
+        title: "Sports Day",
+        date: "2027-01-15",
+        caption:
+          "Fun races, football and tug-of-war for Play Group through KG on " +
+          "the school field.",
+      },
+      {
+        src: "/gallery/art.svg",
+        alt: "Art palette and paintbrush",
+        title: "Art & Craft Exhibition",
+        date: "2027-01-29",
+        caption:
+          "A gallery of paintings and craftwork made by our little artists " +
+          "throughout the term.",
+      },
+      {
+        src: "/gallery/classroom.svg",
+        alt: "Classroom with blackboard and desks",
+        title: "Parents' Meeting",
+        date: "2027-02-06",
+        caption:
+          "Class teachers share progress reports and next term's plans with " +
+          "families, session by session.",
       },
       {
         src: "/gallery/reading.svg",
         alt: "Stack of story books with a star",
-        caption: "Reading Corner",
+        title: "Storytelling Week",
+        date: "",
+        caption:
+          "Daily read-aloud sessions in the reading corner — the date is " +
+          "announced in the notices first.",
+      },
+      {
+        src: "/gallery/playground.svg",
+        alt: "Playground with a slide and ball",
+        title: "Winter Fun Fair",
+        date: "",
+        caption:
+          "Stalls, games and treats run by the students and supporting staff " +
+          "for the whole community.",
       },
     ],
   },
@@ -141,46 +165,6 @@ export const HOME_CONTENT_DEFAULTS = {
     description:
       "School-wide announcements published by the Admin dashboard — the " +
       "same notices families and staff see inside their portals.",
-  },
-
-  portal: {
-    eyebrow: "School Portals",
-    title: "Four dashboards,",
-    highlight: "one source of truth",
-    description:
-      "The Admin dashboard creates and controls everything — staff, " +
-      "sessions, classes and students. The Principal, Teacher and Student " +
-      "dashboards only ever read that verified data.",
-    personas: [
-      {
-        role: "principal",
-        title: "Principal",
-        text:
-          "Whole-school overview, reports, approvals and notices — " +
-          "everything at a glance.",
-      },
-      {
-        role: "admin",
-        title: "Admin Staff",
-        text:
-          "The control center: staff records, sessions, classes, " +
-          "admissions and day-to-day operations.",
-      },
-      {
-        role: "teacher",
-        title: "Teachers",
-        text:
-          "Assigned classes, student lists and attendance entry for every " +
-          "working day.",
-      },
-      {
-        role: "student",
-        title: "Students",
-        text:
-          "Personal profile, class & session details, attendance history " +
-          "and school notices.",
-      },
-    ],
   },
 };
 

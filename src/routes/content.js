@@ -10,7 +10,7 @@ const router = Router();
 /*                                                                    */
 /* One document (collection `siteContent`, _id "site") holds every     */
 /* editable section: school identity, hero, principal message,         */
-/* sessions, gallery, notices and portal copy. The Admin dashboard     */
+/* sessions, events and notices copy. The Admin dashboard             */
 /* writes it; GET /api/content/public reads it for the website.        */
 /* Stored values are always merged over HOME_CONTENT_DEFAULTS so a     */
 /* partial (or missing) document can never blank the page.             */
@@ -96,11 +96,14 @@ function sanitizeSection(input, extra = {}) {
   };
   if (extra.key === "sessions") section.note = text(input?.note, 700) || d.note;
   if (extra.key === "gallery") {
+    /* Gallery is the home page's event list: image + title + date + details. */
     section.items =
       listOf(input?.items, 12, (item) => ({
         src: text(item?.src, 300) || d.items[0].src,
         alt: text(item?.alt, 160),
-        caption: text(item?.caption, 80),
+        title: text(item?.title, 80),
+        date: text(item?.date, 40),
+        caption: text(item?.caption, 240),
       })) || d.items;
   }
   return section;
@@ -116,26 +119,6 @@ function sanitizePrincipal(input) {
   };
 }
 
-function sanitizePortal(input) {
-  const d = HOME_CONTENT_DEFAULTS.portal;
-  const incoming = Array.isArray(input?.personas) ? input.personas : [];
-  return {
-    eyebrow: text(input?.eyebrow, 80) || d.eyebrow,
-    title: text(input?.title, 80) || d.title,
-    highlight: text(input?.highlight, 80) || d.highlight,
-    description: text(input?.description, 900) || d.description,
-    /* Personas are keyed by role — the four dashboards never change. */
-    personas: d.personas.map((persona) => {
-      const match = incoming.find((p) => p?.role === persona.role) || persona;
-      return {
-        role: persona.role,
-        title: text(match?.title, 60) || persona.title,
-        text: text(match?.text, 300) || persona.text,
-      };
-    }),
-  };
-}
-
 /** Full, always-renderable content document from any (partial) input. */
 function buildContent(input) {
   return {
@@ -145,7 +128,6 @@ function buildContent(input) {
     sessions: sanitizeSection(input?.sessions, { key: "sessions" }),
     gallery: sanitizeSection(input?.gallery, { key: "gallery" }),
     notices: sanitizeSection(input?.notices, { key: "notices" }),
-    portal: sanitizePortal(input?.portal),
   };
 }
 
