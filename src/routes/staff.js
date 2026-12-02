@@ -138,26 +138,28 @@ router.get("/stats", withDb, requireAuth, async (req, res) => {
 /* ------------------------------------------------------------------ */
 /* GET /api/staff/public — NO auth: safe directory for the website      */
 /* Exposes only presentational fields of active principal/admin/teacher */
-/* records (never email, phone, salary, status or login data).         */
+/*/supporting records (never email, phone, salary, status or login).    */
 /* ------------------------------------------------------------------ */
 const PUBLIC_FIELDS = {
   name: 1,
   role: 1,
   department: 1,
   subjects: 1,
+  duty: 1,
   qualification: 1,
   image: 1,
   employeeId: 1,
   joiningDate: 1,
 };
 
-const ROLE_RANK = { principal: 0, admin: 1, teacher: 2 };
+const PUBLIC_ROLES = ["principal", "admin", "teacher", "support"];
+const ROLE_RANK = { principal: 0, admin: 1, teacher: 2, support: 3 };
 
 router.get("/public", withDb, async (req, res) => {
   const docs = await req.db
     .collection("staff")
     .find(
-      { status: "active", role: { $in: ["principal", "admin", "teacher"] } },
+      { status: "active", role: { $in: PUBLIC_ROLES } },
       { projection: PUBLIC_FIELDS },
     )
     .toArray();
@@ -175,6 +177,7 @@ router.get("/public", withDb, async (req, res) => {
       role: d.role,
       department: d.department || "",
       subjects: Array.isArray(d.subjects) ? d.subjects : [],
+      duty: d.duty || "",
       qualification: d.qualification || "",
       image: d.image || "",
       employeeId: d.employeeId || "",

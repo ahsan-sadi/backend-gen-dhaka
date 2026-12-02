@@ -86,6 +86,30 @@ function sanitizeHero(input) {
   };
 }
 
+/* Records saved before `category` existed come back without one — inherit
+   the shipped default for the same image/title (mirrors the public site's
+   `categoryOf`) so old content still groups into the right filter pills
+   instead of piling into "General". */
+const DEFAULT_GALLERY_CATEGORY_BY_SRC = new Map();
+const DEFAULT_GALLERY_CATEGORY_BY_TITLE = new Map();
+for (const item of HOME_CONTENT_DEFAULTS.gallery.items) {
+  const category = String(item.category || "").trim();
+  if (!category) continue;
+  if (item.src) DEFAULT_GALLERY_CATEGORY_BY_SRC.set(item.src, category);
+  if (item.title) DEFAULT_GALLERY_CATEGORY_BY_TITLE.set(item.title, category);
+}
+
+function galleryCategory(item) {
+  const explicit = String(item?.category || "").trim().slice(0, 40);
+  if (explicit && explicit !== "General") return explicit;
+  return (
+    DEFAULT_GALLERY_CATEGORY_BY_SRC.get(String(item?.src || "").trim()) ||
+    DEFAULT_GALLERY_CATEGORY_BY_TITLE.get(String(item?.title || "").trim()) ||
+    explicit ||
+    "General"
+  );
+}
+
 function sanitizeSection(input, extra = {}) {
   const d = HOME_CONTENT_DEFAULTS[extra.key];
   const section = {
@@ -96,12 +120,14 @@ function sanitizeSection(input, extra = {}) {
   };
   if (extra.key === "sessions") section.note = text(input?.note, 700) || d.note;
   if (extra.key === "gallery") {
-    /* Gallery is the home page's event list: image + title + date + details. */
+    /* Gallery is the home page's image grid: image + title + category +
+       date + details. `category` drives the filter pills on the site. */
     section.items =
       listOf(input?.items, 12, (item) => ({
         src: text(item?.src, 300) || d.items[0].src,
         alt: text(item?.alt, 160),
         title: text(item?.title, 80),
+        category: galleryCategory(item),
         date: text(item?.date, 40),
         caption: text(item?.caption, 240),
       })) || d.items;

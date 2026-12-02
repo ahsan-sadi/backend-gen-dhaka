@@ -94,17 +94,18 @@ export const HOME_CONTENT_DEFAULTS = {
   },
 
   gallery: {
-    eyebrow: "What's On",
-    title: "Upcoming",
-    highlight: "school events",
+    eyebrow: "Life on Campus",
+    title: "School",
+    highlight: "gallery",
     description:
-      "Every event on the school calendar — annual days, sports, fairs and " +
-      "parent meetings, published by the Admin dashboard.",
+      "Sports days, exhibitions, fairs and classroom moments from across " +
+      "both sessions — filter by category, published by the Admin dashboard.",
     items: [
       {
         src: "/gallery/campus.svg",
         alt: "School campus building with flag",
         title: "Annual Prize Giving",
+        category: "Ceremonies",
         date: "2026-12-18",
         caption:
           "Medals and certificates for the year's top learners across both " +
@@ -114,6 +115,7 @@ export const HOME_CONTENT_DEFAULTS = {
         src: "/gallery/sports.svg",
         alt: "Football on a running track",
         title: "Sports Day",
+        category: "Sports",
         date: "2027-01-15",
         caption:
           "Fun races, football and tug-of-war for Play Group through KG on " +
@@ -123,6 +125,7 @@ export const HOME_CONTENT_DEFAULTS = {
         src: "/gallery/art.svg",
         alt: "Art palette and paintbrush",
         title: "Art & Craft Exhibition",
+        category: "Learning & Arts",
         date: "2027-01-29",
         caption:
           "A gallery of paintings and craftwork made by our little artists " +
@@ -132,6 +135,7 @@ export const HOME_CONTENT_DEFAULTS = {
         src: "/gallery/classroom.svg",
         alt: "Classroom with blackboard and desks",
         title: "Parents' Meeting",
+        category: "Community",
         date: "2027-02-06",
         caption:
           "Class teachers share progress reports and next term's plans with " +
@@ -141,6 +145,7 @@ export const HOME_CONTENT_DEFAULTS = {
         src: "/gallery/reading.svg",
         alt: "Stack of story books with a star",
         title: "Storytelling Week",
+        category: "Learning & Arts",
         date: "",
         caption:
           "Daily read-aloud sessions in the reading corner — the date is " +
@@ -150,6 +155,7 @@ export const HOME_CONTENT_DEFAULTS = {
         src: "/gallery/playground.svg",
         alt: "Playground with a slide and ball",
         title: "Winter Fun Fair",
+        category: "Community",
         date: "",
         caption:
           "Stalls, games and treats run by the students and supporting staff " +
